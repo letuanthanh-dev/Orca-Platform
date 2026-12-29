@@ -143,6 +143,40 @@ async function servicePort(envKey, name, inside, ports) {
   return pickFreePort(ports[0], ports.slice(1));
 }
 
+async function waitForQuickTunnel(maxWaitSec) {
+  const deadline = Date.now() + maxWaitSec * 1000;
+  let nextNotice = 0;
+  while (Date.now() < deadline) {
+    // A container can serve the same URL for days. Ignore previous restarts.
+    const started = runQuiet('docker inspect -f "{{.State.StartedAt}}" orca-public-tunnel');
+    const logs = started && /^[0-9TZ.:-]+$/.test(started)
+      ? runQuiet('docker logs --since ' + started + ' orca-public-tunnel 2>&1') : '';
+    const edge = logs?.match(/https:\/\/[a-z0-9-]+\.trycloudflare\.com/g)?.at(-1);
+    if (edge) {
+      try {
+        const signal = AbortSignal.timeout(Math.max(1, Math.min(15000, deadline - Date.now())));
+        const page = await fetch(edge, { signal, redirect: 'error' });
+        const html = await page.text();
+        if (page.status === 200 && html.includes('orcaSegmentedGlassBar') && html.includes('ORCA')) {
+          const response = await fetch(edge + '/api/v1/posts', { signal, redirect: 'error' });
+          const posts = response.ok && await response.json();
+          if (Array.isArray(posts) && posts.some(p => p.isAdminFoundation || p.adminFoundation)) {
+            return edge;
+          }
+        }
+      } catch {
+        // DNS can lag behind a healthy cloudflared connector.
+      }
+    }
+    if (Date.now() >= nextNotice) {
+      console.log('Chờ DNS, trang chủ và API Cloudflare. Giữ nguyên đường hầm hiện tại.');
+      nextNotice = Date.now() + 60000;
+    }
+    await sleep(Math.min(edge ? 10000 : 2000, Math.max(0, deadline - Date.now())));
+  }
+  return null;
+}
+
 async function tryProvisionOrcaBrandedDomain(env) {
   if (!env.ORCA_PUBLIC_URL) return null;
   const origin = new URL(env.ORCA_PUBLIC_URL);
@@ -162,6 +196,10 @@ async function main() {
   const envFile = process.env.ORCA_ENV_FILE ||
     path.join(process.env.LOCALAPPDATA || path.join(os.homedir(), '.config'), 'Orca-Web', 'local.env');
   const env = { ...(fs.existsSync(envFile) ? parseEnv(fs.readFileSync(envFile,'utf8')) : {}), ...process.env };
+  const tunnelWait = Number(env.ORCA_TUNNEL_WAIT_SECONDS || 1200);
+  if (env.ORCA_ENABLE_TUNNEL === '1' && (!Number.isSafeInteger(tunnelWait) || tunnelWait < 1 || tunnelWait > 3600)) {
+    throw new Error('ORCA_TUNNEL_WAIT_SECONDS phải là số nguyên từ 1 đến 3600.');
+  }
   const pg = await servicePort('ORCA_PG_PORT', 'orca-postgres', 5432, [5432,5433,15432]);
   const api = await servicePort('ORCA_BACKEND_PORT', 'orca-backend', 8080, [8080,8081,18080]);
   const web = await servicePort('ORCA_FRONTEND_PORT', 'orca-frontend', 3000, [3000,3001,13000]);
@@ -183,15 +221,7 @@ async function main() {
   let cloudflareEdgeHttpsUrl = null;
   if (env.ORCA_ENABLE_TUNNEL === '1') {
     compose(['up', '-d', '--no-deps', 'orca-public-tunnel'], env);
-    for (let i = 0; i < 40; ++i) {
-      const logs = runQuiet('docker logs --since 24h orca-public-tunnel 2>&1') || '';
-      const edge = logs.match(/https:\/\/[a-z0-9-]+\.trycloudflare\.com/g)?.at(-1);
-      if (edge && await waitForRealOrcaHtml(edge, 4)) {
-        cloudflareEdgeHttpsUrl = edge;
-        break;
-      }
-      await sleep(2000);
-    }
+    cloudflareEdgeHttpsUrl = await waitForQuickTunnel(tunnelWait);
   }
   const stable = await tryProvisionOrcaBrandedDomain(env);
   const publicHttpsUrl = stable || cloudflareEdgeHttpsUrl;

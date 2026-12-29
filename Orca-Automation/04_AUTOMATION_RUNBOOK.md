@@ -15,5 +15,8 @@ Lệnh 05 khởi tạo hồ sơ, hình ảnh, câu hỏi, phòng thảo luận v
 | ORCA_API_URL | Đường dẫn kết thúc bằng /api/v1 cho lệnh 05. |
 | ORCA_PUBLIC_URL | Địa chỉ HTTPS ổn định có tên chứa orca. Địa chỉ phải hoạt động trước khi kiểm tra. |
 | ORCA_ENABLE_TUNNEL | Đặt bằng 1 để khởi động thêm Cloudflare Quick Tunnel và mở dịch vụ cục bộ ra Internet. |
+| ORCA_TUNNEL_WAIT_SECONDS | Số giây chờ tên miền Cloudflare, trang chủ và API, từ 1 đến 3600. Mặc định là 1200. |
+
+Nếu Cloudflare đã kết nối nhưng tên miền chưa phân giải, hãy giữ nguyên đường hầm để DNS cập nhật. Địa chỉ dự phòng chỉ được ghi sau khi trang chủ và API bài viết phản hồi. Khi hết thời gian, lệnh 07 ghi địa chỉ chính đã xác minh và trả lỗi cho bước đường hầm. Có thể chạy lại với cùng cấu hình mà không cần khởi động lại container đường hầm.
 
 Xem địa chỉ và cổng trong LAST_LIVE_DEPLOYMENT.json. Cloudflare Quick Tunnel thay đổi địa chỉ khi tạo lại. Để ngừng chia sẻ bản cục bộ, dùng `docker stop orca-public-tunnel`. Để chẩn đoán, kiểm tra `docker ps`, trạng thái healthcheck và các dòng nhật ký cần thiết. Không đăng nhật ký chứa thông tin xác thực.

@@ -3,7 +3,7 @@
   "Dockerfile": "edf7eca98e113e8c5cf221555250f0ddfa0c42d9877b81be385591de045b5716",
   "Orca-Automation/05_SEED_LIVE_USERS_AND_DB_MEDIA.mjs": "7b0f04caf2070bbc9dfbed1300cf296d5a9ea7e8831af2d6e9f0d224358da0b6",
   "Orca-Automation/06_VERIFY_FULLSTACK_AND_PUBLIC_LINK.mjs": "97872a1be32455215c38f108cfd9a29224669e8d4e6354d817f08f6b75507271",
-  "Orca-Automation/07_DEPLOY_CLEAN_AND_OPEN_LIVE_WEB.mjs": "e2ad8f35ab9ee1082a0e58c1e56bf8943c702076e37a71fb5a67af6b7306b201",
+  "Orca-Automation/07_DEPLOY_CLEAN_AND_OPEN_LIVE_WEB.mjs": "eea1e2f111131d4a796c5ce067f7fe748dd3259b53d7cbfd4ce4c91dd0374b60",
   "Orca-Automation/seed-media/admin_multi_service_architecture.jpg": "1664e1cd38e0b9e4776275c2056107d4b54998895ca7db9fc0c9c1c5de103a35",
   "Orca-Automation/seed-media/member_clean_monorepo_design.jpg": "cf7a8ec4be993d4529ff79411c21a16c22ee5f4116b980d67ff8bef2d59b1355",
   "Orca-Automation/seed-media/member_postgres_readonly_mcp.jpg": "761d608ee6de091a2ea557030da5778e3808fc8342ae40bd3838641ccd5dbdd0",
