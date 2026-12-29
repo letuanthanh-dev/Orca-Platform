@@ -1,0 +1,17 @@
+**
+!Dockerfile
+!Orca-Platform/backend/pom.xml
+!Orca-Platform/backend/src/**
+!Orca-Platform/frontend/**
+!Orca-Platform/deploy/railway/**
+!Orca-Platform/tests/automation/fixtures/*.zip
+!Orca-Automation/05_SEED_LIVE_USERS_AND_DB_MEDIA.mjs
+!Orca-Automation/seed-media/*.jpg
+**/.env*
+**/.git
+**/node_modules
+**/target
+**/out
+**/.next
+**/*.log
+**/*.tsbuildinfo

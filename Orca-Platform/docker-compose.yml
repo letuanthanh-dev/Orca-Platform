@@ -1,0 +1,70 @@
+services:
+  orca-postgres:
+    image: postgres:16-alpine
+    container_name: orca-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: orca_production
+      POSTGRES_USER: orca_db_admin
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Required}
+      TZ: Asia/Ho_Chi_Minh
+    ports:
+      - "127.0.0.1:${ORCA_PG_PORT:-5432}:5432"
+    volumes:
+      - orca_pg_data:/var/lib/postgresql/data
+      - ./database/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U orca_db_admin -d orca_production"]
+      interval: 4s
+      timeout: 5s
+      retries: 20
+
+  orca-backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: orca-backend
+    restart: unless-stopped
+    depends_on:
+      orca-postgres:
+        condition: service_healthy
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://orca-postgres:5432/orca_production
+      SPRING_DATASOURCE_USERNAME: orca_db_admin
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:?Required}
+      ORCA_JWT_SECRET: ${ORCA_JWT_SECRET:?Required}
+      ORCA_ADMIN_PASSWORD: ${ORCA_ADMIN_PASSWORD:?Required}
+      ORCA_CORS_ALLOWED_ORIGINS: ${ORCA_CORS_ALLOWED_ORIGINS:-http://localhost:3000}
+      ORCA_UPLOAD_DIR: /var/lib/orca/uploads
+    ports:
+      - "127.0.0.1:${ORCA_BACKEND_PORT:-8080}:8080"
+    volumes:
+      - orca_uploads:/var/lib/orca/uploads
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8080/api/v1/posts >/dev/null 2>&1 || exit 1"]
+      interval: 5s
+      timeout: 5s
+      retries: 24
+      start_period: 25s
+
+  orca-frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: orca-frontend
+    restart: unless-stopped
+    depends_on:
+      orca-backend:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${ORCA_FRONTEND_PORT:-3000}:3000"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:3000 >/dev/null 2>&1 || exit 1"]
+      interval: 5s
+      timeout: 5s
+      retries: 18
+      start_period: 15s
+
+volumes:
+  orca_pg_data:
+  orca_uploads:

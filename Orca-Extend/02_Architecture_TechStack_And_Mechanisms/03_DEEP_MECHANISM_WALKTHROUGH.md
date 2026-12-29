@@ -1,0 +1,19 @@
+# GIẢI THÍCH CHI TIẾT CƠ CHẾ HOẠT ĐỘNG TỪNG PHẦN — ORCA WEB
+
+## 1. Bộ máy Quang học Kính lỏng 2 Ngăn (Liquid Glass V7 + Vue Glass Studio)
+- **Ngăn 1 — Liquid Glass V7 (`#glassCustomizerPopover`)**: Điều khiển trực tiếp các biến CSS gốc (`--glass-alpha`, `--glass-blur`, `--orb-1..3`) kết hợp bộ lọc khúc xạ SVG `<feDisplacementMap>` sinh động theo đường cong lồi Squircle. Khi người dùng rê chuột qua các nút điều hướng trên thanh viên thuốc kính lồi (`#orcaSegmentedGlassBar`), bộ giải vi phân lò xo bậc hai (`stepSpring1D`) nội suy vị trí và độ giãn nở tạo chuyển động giọt nước mượt mà.
+- **Ngăn 2 — Vue Glass Studio (`#vueGlassStudioPopover`)**: Hoạt động độc lập hoàn toàn, cung cấp hiệu ứng sóng chấn động chuyển đổi Sáng/Tối trên không gian màu cảm nhận đều **Oklab 7 dải** qua `#orcaVueWaveCanvas`, lực kéo đàn hồi biên nút (`Rubber-Band Pull`) và hạt quang học suy nghĩ cho AI Copilot.
+
+## 2. Hệ thống Menu Kính Mờ Toàn cục (`.orca-glass-select` Portal)
+- Mọi thẻ `<select>` gốc của trình duyệt thường hiển thị hộp chữ nhật thô cứng lệch tông với giao diện kính mờ. Hệ thống `initOrcaCustomGlassSelectSystem()` tự động ẩn thẻ `<select>` gốc, dựng nút kích hoạt kính mờ đồng bộ chiều cao (`h-10`) và mở danh sách tùy chọn qua `#orcaGlassSelectPortal` ở cuối `<body>` (tránh 100% lỗi bị cắt che bởi `overflow: hidden` bên trong các Modal), đồng thời vẫn phát sự kiện `change` chuẩn để React/DOM bắt được dữ liệu.
+
+## 3. Khung Tải Tệp Hợp nhất & Chốt chặn Kiểm duyệt Nhị phân 2 Lớp (Client + Server)
+- **Ở tầng Trình duyệt (`inspectAndStageComposerFiles`)**: Người dùng kéo-thả bất kỳ Hình ảnh, Video, gói `.zip` hoặc tài liệu `.pdf` (`<= 100 MB`) vào một vùng duy nhất `#compUnifiedDropzone`. Trình duyệt lập tức băm `crypto.subtle.digest('SHA-256', buffer)` và đọc cấu trúc Local File Header (`0x04034b50`) của tệp `.zip` để liệt kê cây thư mục và phát hiện sớm các đuôi thực thi rủi ro (`.exe`, `.bat`, `.cmd`, `.ps1`, `.vbs`, `.msi`, `.scr`, `.dll`).
+- **Ở tầng Máy chủ (`AiResourceService.java` & `MediaService.java`)**: Backend không bao giờ tin tưởng mù quáng dữ liệu từ Client. `MediaService` đối chiếu trực tiếp **Magic Bytes** đầu tệp (`FF D8 FF` cho JPEG, `89 50 4E 47` cho PNG, `ftyp` ở offset 4 cho MP4, `1A 45 DF A3` cho WebM). `AiResourceService` mở `ZipInputStream` kiểm tra chữ ký `50 4B 03 04`, chặn tấn công leo thang thư mục **Zip-Slip** (`..`), chặn tấn công làm tràn bộ nhớ **Zip-Bomb** (`> 350 MB` giải nén), và tự động gắn trạng thái `FLAGGED` khóa tải công khai (`HTTP 403`) nếu phát hiện tệp thực thi chờ Admin xét duyệt.
+
+## 4. Cầu nối Đồng bộ Pha Capture (`OrcaLiquidWorkspace.tsx`)
+- Thay vì viết lại hàng chục component JSX rời rạc dễ gây sai lệch bố cục hoặc mất hiệu ứng vật lý so với bản thiết kế `Orca-Platform.html`, `OrcaLiquidWorkspace.tsx` nạp trực tiếp DOM + Engine đã duyệt rồi đăng ký các trình lắng nghe ở **Capture Phase (`useCapture = true`)** trên `#orcaLoginForm`, `#orcaRegisterForm`, `#editProfileForm`, `#composerForm`, `#qaSubmitForm`, `#newQaThreadForm`, `#messengerSendForm`.
+- Khi kết nối với Backend Spring Boot, trình lắng nghe Capture gọi `ev.preventDefault(); ev.stopImmediatePropagation();`, thực hiện giao dịch bền vững xuống PostgreSQL 16 rồi cập nhật lại `window.__ORCA_APP__.state` và gọi `renderAll()`. Nếu mở tệp `Orca-Platform.html` độc lập không có mạng, bộ máy nội bộ vẫn tự vận hành trơn tru 100%.
+
+## 5. Nhắn tin Thời gian thực 2 Chiều Thủ công (STOMP `/ws-orca` + `makeDmPairKey`)
+- Mỗi cặp hội thoại cá nhân 1–1 được định danh duy nhất bằng khóa đối xứng `makeDmPairKey(uidA, uidB)` (sắp xếp từ điển `a < b ? a + '__' + b : b + '__' + a`), tuyệt đối không dùng bot trả lời tự động giả lập. Khi tài khoản A gửi tin nhắn cho tài khoản B, tin nhắn được lưu vào phòng `DIRECT` trên PostgreSQL 16; khi tài khoản B đăng nhập, lịch sử hội thoại 2 chiều hiển thị chính xác theo người gửi và người nhận. Các phòng `GROUP` phát sóng tức thì qua kênh `/topic/rooms/{roomId}` của STOMP Broker.

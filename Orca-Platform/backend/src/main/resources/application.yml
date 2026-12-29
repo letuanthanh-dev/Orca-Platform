@@ -1,0 +1,41 @@
+server:
+  port: 8080
+  forward-headers-strategy: framework
+
+spring:
+  application:
+    name: orca-platform-backend
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/orca_production}
+    username: ${SPRING_DATASOURCE_USERNAME:orca_db_admin}
+    password: ${SPRING_DATASOURCE_PASSWORD}
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        format_sql: true
+  flyway:
+    enabled: true
+    baseline-on-migrate: true
+    validate-on-migrate: true
+    locations: classpath:db/migration
+  servlet:
+    multipart:
+      enabled: true
+      max-file-size: 100MB
+      max-request-size: 105MB
+
+orca:
+  security:
+    bootstrap-admin-password: ${ORCA_ADMIN_PASSWORD}
+    jwt-secret: ${ORCA_JWT_SECRET}
+    access-token-Validity-seconds: 3600
+    refresh-token-validity-seconds: 604800
+  storage:
+    upload-dir: ${ORCA_UPLOAD_DIR:/var/lib/orca/uploads}
+  cors:
+    allowed-origins: ${ORCA_CORS_ALLOWED_ORIGINS:http://localhost:3000}

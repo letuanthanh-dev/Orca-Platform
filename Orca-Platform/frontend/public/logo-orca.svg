@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 88" fill="none">
+  <defs>
+    <linearGradient id="glassShell" x1="0" y1="0" x2="88" y2="88" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0EA5E9" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#1E3A8A" stop-opacity="0.65"/>
+    </linearGradient>
+    <linearGradient id="cyanGlow" x1="8" y1="12" x2="76" y2="74" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#67E8F9"/>
+      <stop offset="55%" stop-color="#38BDF8"/>
+      <stop offset="100%" stop-color="#3B82F6"/>
+    </linearGradient>
+  </defs>
+  <!-- Liquid Glass Squircle Crest with Circuit Traces -->
+  <rect x="4" y="4" width="80" height="80" rx="22" fill="url(#glassShell)" stroke="#38BDF8" stroke-width="1.6"/>
+  <path d="M16 20H28L34 26M72 66H58L52 60M18 66H28L33 61" stroke="#38BDF8" stroke-opacity="0.48" stroke-width="1.4" stroke-linecap="round"/>
+  <circle cx="16" cy="20" r="2.2" fill="#67E8F9"/>
+  <circle cx="72" cy="66" r="2.2" fill="#67E8F9"/>
+  <!-- Stylized Leaping Cyber-Orca -->
+  <path d="M15 53C21.5 36.5 36 27.5 54.5 29.8C62.5 30.8 68.8 35.4 71.5 41.5C64.8 43.2 58.6 46.8 53.5 52.5C47.8 47.4 39.2 45.4 29.8 48.2C23.6 50.1 19 52.2 15 53Z" fill="url(#cyanGlow)"/>
+  <path d="M39.5 31L34.5 17.5C41.8 18.8 47.5 23.6 50.2 30.2L39.5 31Z" fill="#E0F2FE"/>
+  <ellipse cx="58.5" cy="36.5" rx="4.2" ry="2.1" transform="rotate(-12 58.5 36.5)" fill="#041024"/>
+  <path d="M18 60C27 67.5 43.5 69.8 59 62.5" stroke="#67E8F9" stroke-opacity="0.65" stroke-width="2.2" stroke-linecap="round"/>
+  <!-- Brand Typography -->
+  <text x="100" y="43" fill="#F8FAFC" font-family="Inter, Segoe UI, sans-serif" font-size="28" font-weight="800" letter-spacing="2.5">ORCA</text>
+  <text x="101" y="64" fill="#38BDF8" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="700" letter-spacing="2.2">TECHNOLOGY GROUP</text>
+</svg>

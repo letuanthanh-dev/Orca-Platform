@@ -1,0 +1,34 @@
+{
+    admin off
+    auto_https off
+}
+:{$PORT} {
+    encode zstd gzip
+    header {
+        X-Content-Type-Options "nosniff"
+        X-Frame-Options "SAMEORIGIN"
+        Referrer-Policy "same-origin"
+        Permissions-Policy "camera=(), microphone=()"
+        Content-Security-Policy "object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'; script-src-attr 'none'; frame-src https://www.youtube.com https://www.youtube-nocookie.com; worker-src 'self' blob:"
+        -Server
+    }
+    map {host} {external_scheme} {
+        127.0.0.1 http
+        localhost http
+        default https
+    }
+    @app path /api/* /ws-orca*
+    handle @app {
+        request_body {
+            max_size 9MB
+        }
+        reverse_proxy 127.0.0.1:8090 {
+            header_up X-Forwarded-Proto {external_scheme}
+        }
+    }
+    handle {
+        root * /srv/site
+        try_files {path} {path}.html {path}/index.html
+        file_server
+    }
+}

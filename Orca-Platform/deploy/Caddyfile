@@ -1,0 +1,36 @@
+{
+    auto_https disable_redirects
+}
+
+(orca) {
+    encode gzip zstd
+    header {
+        X-Content-Type-Options "nosniff"
+        Referrer-Policy "same-origin"
+        X-Frame-Options "SAMEORIGIN"
+        Content-Security-Policy "object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'; script-src-attr 'none'; frame-src https://www.youtube.com https://www.youtube-nocookie.com; worker-src 'self' blob:"
+        -Server
+    }
+    map {host} {external_scheme} {
+        ~[.]trycloudflare[.]com$ https
+        default {scheme}
+    }
+    @backend path /api/* /ws-orca*
+    handle @backend {
+        reverse_proxy orca-backend:8080 {
+            header_up X-Forwarded-Proto {external_scheme}
+        }
+    }
+    handle {
+        reverse_proxy orca-frontend:3000
+    }
+}
+
+:80 {
+    import orca
+}
+
+https://localhost {
+    tls internal
+    import orca
+}
